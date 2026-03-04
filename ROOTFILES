@@ -1,20 +1,34 @@
+# RPZ Addon for IPFire - File Manifest
+# ===================================
+
+# Configuration & Local Rules
 etc/unbound/local.d/00-rpz.conf
-etc/unbound/zonefiles
+# Main directory for RPZ zone files
+# etc/unbound/zonefiles
 etc/unbound/zonefiles/allow.rpz
+
+# Web Interface (CGI)
 srv/web/ipfire/cgi-bin/rpz.cgi
+
+# Core Scripts & Functions
 usr/sbin/rpz-config
 usr/sbin/rpz-functions
 usr/sbin/rpz-make
 usr/sbin/rpz-metrics
 usr/sbin/rpz-sleep
+
+# Localization (Languages)
 var/ipfire/addon-lang/rpz.de.pl
 var/ipfire/addon-lang/rpz.en.pl
 var/ipfire/addon-lang/rpz.es.pl
 var/ipfire/addon-lang/rpz.fr.pl
 var/ipfire/addon-lang/rpz.it.pl
 var/ipfire/addon-lang/rpz.tr.pl
+
+# System Integration & Backup
 var/ipfire/backup/addons/includes/rpz
-var/ipfire/dns/rpz
+# Data directory for blocklists/allowlists
+# var/ipfire/dns/rpz
 var/ipfire/dns/rpz/allowlist
 var/ipfire/dns/rpz/blocklist
 var/ipfire/menu.d/EX-rpz.menu
