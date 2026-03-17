@@ -1,0 +1,96 @@
+###############################################################################
+#                                                                             #
+# IPFire.org - A linux based firewall                                         #
+# Copyright (C) 2024  IPFire Team  <info@ipfire.org>                          #
+#                                                                             #
+# This program is free software: you can redistribute it and/or modify        #
+# it under the terms of the GNU General Public License as published by        #
+# the Free Software Foundation, either version 3 of the License, or           #
+# (at your option) any later version.                                         #
+#                                                                             #
+# This program is distributed in the hope that it will be useful,             #
+# but WITHOUT ANY WARRANTY; without even the implied warranty of              #
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the               #
+# GNU General Public License for more details.                                #
+#                                                                             #
+# You should have received a copy of the GNU General Public License           #
+# along with this program.  If not, see <http://www.gnu.org/licenses/>.       #
+#                                                                             #
+###############################################################################
+
+###############################################################################
+#  Definitions
+###############################################################################
+
+include Config
+
+SUMMARY    = response policy zone - RPZ reputation system for unbound DNS
+
+VER        = 0.1.20
+
+THISAPP    = rpz-$(VER)
+DIR_APP    = $(DIR_SRC)/$(THISAPP)
+TARGET     = $(DIR_INFO)/$(THISAPP)
+
+PROG       = rpz
+PAK_VER    = 20
+
+DEPS       =
+
+SERVICES   =
+
+###############################################################################
+# Top-level Rules
+###############################################################################
+
+install : $(TARGET)
+
+check :
+
+download :
+
+b2 :
+
+dist:
+	@$(PAK)
+
+###############################################################################
+# Installation Details
+###############################################################################
+
+$(TARGET) :
+	@$(PREBUILD)
+	@rm -rf $(DIR_APP)
+
+	#  RPZ scripts
+	install --verbose --mode=755 \
+	  $(DIR_CONF)/rpz/{rpz-config,rpz-metrics,rpz-sleep,rpz-make,rpz-functions} \
+	  --target-directory=/usr/sbin
+
+	#  RPZ config files
+	mkdir -pv /etc/unbound/local.d
+	install --verbose --mode=644 --owner=nobody --group=nobody \
+	  $(DIR_CONF)/rpz/00-rpz.conf \
+	  --target-directory=/etc/unbound/local.d
+	chown --verbose --recursive nobody:nobody /etc/unbound/local.d
+
+	#  RPZ custom list files for allow and block
+	mkdir -pv /var/ipfire/dns/rpz
+	touch /var/ipfire/dns/rpz/{allowlist,blocklist}
+	chown --verbose --recursive nobody:nobody /var/ipfire/dns/rpz
+
+	#  RPZ zone files
+	#   create empty RPZ config file to avoid a unbound config error
+	mkdir -pv /etc/unbound/zonefiles
+	touch /etc/unbound/zonefiles/allow.rpz
+	chown --verbose --recursive nobody:nobody /etc/unbound/zonefiles
+
+	# Install addon-specific language-files
+	install --verbose --mode=004 $(DIR_CONF)/rpz/rpz.*.pl \
+	  --target-directory=/var/ipfire/addon-lang
+
+	# Install backup definition
+	cp -vf $(DIR_CONF)/backup/includes/rpz /var/ipfire/backup/addons/includes/rpz
+
+	@rm -rf $(DIR_APP)
+	@$(POSTBUILD)
